@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OBSIDIAN — Premium Pencils</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+:root {
+  --bg-deep: #0e0d0c;
+  --bg-mid: #1c1a18;
+  --graphite: #2a2825;
+  --silver: #8c8880;
+  --ash: #c4c0bb;
+  --paper: #f0ede8;
+  --accent: #d4a853;
+  --cedar: #3d2b1f;
+  --eraser: #c97b84;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --rock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='1100'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.009 0.013' numOctaves='3' seed='8' stitchTiles='stitch' result='t'/%3E%3CfeComponentTransfer in='t' result='step'%3E%3CfeFuncA type='discrete' tableValues='0 0.22 0.4 0.55 0.72 1'/%3E%3C/feComponentTransfer%3E%3CfeDiffuseLighting in='step' surfaceScale='52' diffuseConstant='1.2' lighting-color='%23ced4e0' result='dif'%3E%3CfeDistantLight azimuth='238' elevation='22'/%3E%3C/feDiffuseLighting%3E%3CfeSpecularLighting in='step' surfaceScale='52' specularConstant='2.6' specularExponent='13' lighting-color='%23ffffff' result='spec'%3E%3CfeDistantLight azimuth='238' elevation='50'/%3E%3C/feSpecularLighting%3E%3CfeComposite in='spec' in2='dif' operator='arithmetic' k1='0' k2='1' k3='1' k4='-0.22'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='gamma' amplitude='1.35' exponent='1.5' offset='-0.04'/%3E%3CfeFuncG type='gamma' amplitude='1.35' exponent='1.5' offset='-0.04'/%3E%3CfeFuncB type='gamma' amplitude='1.35' exponent='1.5' offset='-0.04'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23r)'/%3E%3C/svg%3E");
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-deep);
+  color: var(--paper);
+  font-family: 'Cormorant Garamond', serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* hide scrollbar */
+html { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* grain overlay */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- typography helpers ---------- */
+.mono { font-family: 'JetBrains Mono', monospace; }
+.display { font-family: 'Playfair Display', serif; }
+
+.section-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.25em;
+  color: var(--silver);
+  text-transform: uppercase;
+}
+
+/* ---------- reveal system ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------- shared section frame ---------- */
+section { position: relative; }
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 6vw;
+}
+
+/* ===================================================== */
+/* PENCIL COMPONENT                                       */
+/* ===================================================== */
+.pencil {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 64px;
+}
+.pencil-ferrule {
+  width: 64px;
+  height: 9px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, #e9c178 0%, var(--accent) 50%, #a87f33 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.25), inset 0 -2px 0 rgba(0,0,0,0.3);
+}
+.pencil-body {
+  width: 64px;
+  flex: 1;
+  background-color: #0d0d0f;
+  background-image: var(--rock),
+    linear-gradient(90deg, #000 0%, #34343c 20%, #050506 46%, #1f1f26 70%, #000 100%);
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat, no-repeat;
+  background-blend-mode: hard-light, normal;
+  box-shadow: inset 15px 0 22px -13px rgba(224,230,242,0.6),
+              inset -8px 0 14px -10px rgba(255,255,255,0.14),
+              inset 0 0 34px rgba(0,0,0,0.9);
+  clip-path: polygon(
+    4% 0%, 1% 4%, 7% 9%, 2% 13%, 5% 19%, 0% 24%, 6% 28%, 3% 33%,
+    7% 39%, 1% 44%, 4% 48%, 6% 54%, 2% 58%, 5% 63%, 0% 68%, 7% 73%,
+    3% 77%, 6% 82%, 1% 87%, 4% 92%, 7% 96%, 2% 100%,
+    98% 100%, 100% 95%, 93% 91%, 99% 86%, 95% 82%, 100% 77%, 94% 72%,
+    98% 67%, 100% 62%, 95% 58%, 93% 53%, 99% 48%, 96% 43%, 100% 38%,
+    94% 34%, 98% 29%, 100% 24%, 95% 19%, 93% 14%, 99% 10%, 96% 5%, 98% 0%);
+}
+.pencil-collar {
+  width: 64px;
+  height: 7px;
+  background-color: #0a0a0c;
+  background-image: var(--rock);
+  background-size: 100% 700%;
+  background-position: 0 40%;
+  background-repeat: no-repeat;
+  background-blend-mode: hard-light;
+}
+.pencil-wood {
+  width: 64px;
+  height: 74px;
+  background-color: #0c0c0e;
+  background-image: var(--rock),
+    linear-gradient(90deg, #000 0%, #2c2c34 22%, #050506 50%, #1d1d24 74%, #000 100%);
+  background-size: 100% 240%, 100% 100%;
+  background-position: 0 25%, 0 0;
+  background-repeat: no-repeat, no-repeat;
+  background-blend-mode: hard-light, normal;
+  box-shadow: inset 13px 0 18px -12px rgba(224,230,242,0.5),
+              inset 0 0 24px rgba(0,0,0,0.85);
+  clip-path: polygon(
+    0% 0%, 9% 16%, 2% 32%, 11% 48%, 4% 64%, 13% 80%, 24% 100%,
+    76% 100%, 87% 80%, 96% 64%, 89% 48%, 98% 32%, 91% 16%, 100% 0%);
+}
+.pencil-tip {
+  width: 64px;
+  height: 56px;
+  margin-top: 0;
+  background-color: #08080a;
+  background-image: var(--rock),
+    linear-gradient(90deg, #000 0%, #26262d 24%, #030304 50%, #18181e 76%, #000 100%);
+  background-size: 100% 360%, 100% 100%;
+  background-position: 0 80%, 0 0;
+  background-repeat: no-repeat, no-repeat;
+  background-blend-mode: hard-light, normal;
+  box-shadow: inset 9px 0 14px -10px rgba(224,230,242,0.45),
+              inset 0 0 18px rgba(0,0,0,0.85);
+  clip-path: polygon(
+    24% 0%, 33% 20%, 28% 40%, 38% 62%, 50% 100%, 62% 62%,
+    72% 40%, 67% 20%, 76% 0%);
+}
+
+/* hero pencil */
+.hero-pencil-stage {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.hero-pencil {
+  height: 70vh;
+  animation: drop 0.8s ease-out 0.2s both;
+}
+.hero-pencil .float {
+  height: 100%;
+  animation: float 4s ease-in-out infinite;
+}
+.hero-pencil .pencil { height: 100%; }
+.tip-glow {
+  position: absolute;
+  bottom: 8vh;
+  width: 220px;
+  height: 80px;
+  background: radial-gradient(ellipse at center, rgba(140,136,128,0.18) 0%, transparent 70%);
+  filter: blur(8px);
+}
+
+@keyframes drop {
+  from { transform: translateY(-100vh); }
+  to   { transform: translateY(0); }
+}
+@keyframes float {
+  0%,100% { transform: translateY(-8px); }
+  50%     { transform: translateY(8px); }
+}
+@keyframes floatSmall {
+  0%,100% { transform: translateY(-6px); }
+  50%     { transform: translateY(6px); }
+}
+
+/* ===================================================== */
+/* 1. HERO                                                */
+/* ===================================================== */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.hero-light {
+  position: absolute;
+  top: 0; right: 0;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.025) 0%, transparent 65%);
+  pointer-events: none;
+}
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 6vw;
+  position: relative;
+}
+.hero-rule {
+  width: 60px;
+  height: 1px;
+  background: var(--graphite);
+  margin: 1.8rem 0;
+}
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 500;
+  font-size: 5vw;
+  letter-spacing: 0.4em;
+  line-height: 1;
+  color: var(--paper);
+  text-indent: 0.4em;
+}
+.hero-sub {
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--ash);
+  max-width: 280px;
+  margin-top: 1.6rem;
+  line-height: 1.5;
+}
+.chevron {
+  position: absolute;
+  left: 6vw;
+  bottom: 3vh;
+  width: 16px;
+  height: 16px;
+  border-right: 1px solid var(--silver);
+  border-bottom: 1px solid var(--silver);
+  transform: rotate(45deg);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity: 0.25; transform: rotate(45deg) translate(-3px,-3px); }
+  50%     { opacity: 0.9;  transform: rotate(45deg) translate(3px,3px); }
+}
+
+/* ===================================================== */
+/* 2. THE MATERIAL                                        */
+/* ===================================================== */
+.material {
+  background: var(--bg-mid);
+  padding: 14vh 0;
+}
+.material-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 4vw;
+  align-items: center;
+}
+.watermark {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14rem;
+  font-weight: 300;
+  color: var(--graphite);
+  line-height: 0.8;
+}
+.block-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.6rem;
+  font-weight: 500;
+  margin-bottom: 1.6rem;
+}
+.prose p {
+  font-size: 1.18rem;
+  line-height: 1.7;
+  color: var(--ash);
+  margin-bottom: 1.1rem;
+  max-width: 52ch;
+}
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2.4rem;
+}
+.stat-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--silver);
+  border: 1px solid var(--graphite);
+  padding: 0.7rem 1.1rem;
+  border-radius: 2px;
+}
+.stat-pill strong {
+  color: var(--paper);
+  font-weight: 500;
+}
+
+/* ===================================================== */
+/* 3. THE CRAFT                                           */
+/* ===================================================== */
+.craft {
+  background: var(--bg-deep);
+  padding: 14vh 0;
+}
+.craft-heading {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.25em;
+  color: var(--silver);
+  margin-bottom: 4rem;
+  text-transform: uppercase;
+}
+.craft-card {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 3vw;
+  padding: 2.6rem 1.6rem;
+  border-bottom: 1px solid var(--graphite);
+  transition: background 0.4s var(--ease);
+}
+.craft-card:hover { background: var(--bg-mid); }
+.craft-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 2.4rem;
+  font-weight: 300;
+  color: var(--silver);
+}
+.craft-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+  font-weight: 500;
+  margin-bottom: 0.7rem;
+}
+.craft-card p {
+  font-size: 1.12rem;
+  line-height: 1.65;
+  color: var(--ash);
+  max-width: 56ch;
+}
+
+/* ===================================================== */
+/* 4. THE MARK                                            */
+/* ===================================================== */
+.mark {
+  background: var(--bg-mid);
+  padding: 16vh 0;
+  text-align: center;
+}
+.mark svg {
+  width: 100%;
+  max-width: 900px;
+  height: 140px;
+  overflow: visible;
+}
+.mark-path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1600;
+  stroke-dashoffset: 1600;
+  transition: stroke-dashoffset 2.6s var(--ease);
+}
+.mark-path.drawn { stroke-dashoffset: 0; }
+.mark-quote {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 3rem;
+  font-weight: 400;
+  margin-top: 3rem;
+  color: var(--paper);
+}
+.mark-byline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  color: var(--silver);
+  margin-top: 1.2rem;
+}
+
+/* ===================================================== */
+/* 5. THE OBJECT                                          */
+/* ===================================================== */
+.object {
+  background: var(--bg-deep);
+  padding: 14vh 0;
+}
+.object-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 6vw;
+  align-items: center;
+}
+.object-pencil-stage {
+  display: flex;
+  justify-content: center;
+}
+.object-pencil {
+  height: 56vh;
+  animation: floatSmall 3s ease-in-out infinite;
+}
+.object-pencil .pencil { height: 100%; }
+.object-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.8rem;
+  font-weight: 500;
+  margin: 0.8rem 0 1.8rem;
+}
+.grade-pills {
+  display: flex;
+  gap: 0.8rem;
+  margin-bottom: 1rem;
+}
+.grade-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  color: var(--silver);
+  background: none;
+  border: 1px solid var(--graphite);
+  padding: 0.6rem 1.1rem;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.3s var(--ease);
+}
+.grade-pill:hover { color: var(--ash); border-color: var(--silver); }
+.grade-pill.active {
+  color: var(--bg-deep);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.grade-desc {
+  font-size: 1.1rem;
+  font-style: italic;
+  color: var(--ash);
+  min-height: 3.4rem;
+  margin-bottom: 2rem;
+  max-width: 44ch;
+  line-height: 1.5;
+}
+.spec-list {
+  list-style: none;
+  border-top: 1px solid var(--graphite);
+  margin-bottom: 2rem;
+}
+.spec-list li {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--silver);
+  display: flex;
+  justify-content: space-between;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--graphite);
+}
+.spec-list li span { color: var(--paper); }
+.object-price {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.4rem;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+/* ===================================================== */
+/* 6. OWN ONE                                             */
+/* ===================================================== */
+.cta {
+  background: var(--graphite);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10vh 6vw;
+}
+.cta-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: 6rem;
+  font-weight: 500;
+  line-height: 1;
+}
+.cta-sub {
+  font-style: italic;
+  font-size: 1.4rem;
+  color: var(--ash);
+  margin: 1.4rem 0 3rem;
+}
+.cta-button {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82rem;
+  letter-spacing: 0.2em;
+  color: var(--paper);
+  background: none;
+  border: 1px solid var(--paper);
+  padding: 1rem 3rem;
+  cursor: pointer;
+  transition: background 0.3s var(--ease), color 0.3s var(--ease);
+}
+.cta-button:hover {
+  background: var(--paper);
+  color: var(--bg-deep);
+}
+.cta-note {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  color: var(--silver);
+  margin-top: 1.8rem;
+}
+
+/* ---------- editorial images ---------- */
+.editorial {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 60vh;
+}
+.editorial-img {
+  overflow: hidden;
+  position: relative;
+}
+.editorial-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(18%) brightness(0.82);
+  transition: filter 0.6s var(--ease), transform 0.8s var(--ease);
+}
+.editorial-img:hover img {
+  filter: grayscale(0%) brightness(0.92);
+  transform: scale(1.03);
+}
+.editorial-caption {
+  position: absolute;
+  bottom: 1.4rem;
+  left: 1.4rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  color: var(--ash);
+  opacity: 0.7;
+}
+@media (max-width: 768px) {
+  .editorial { grid-template-columns: 1fr; height: auto; }
+  .editorial-img { height: 50vw; }
+}
+
+/* ---------- footer ---------- */
+.footer {
+  background: var(--bg-deep);
+  text-align: center;
+  padding: 3rem 6vw;
+}
+.footer p {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--graphite);
+}
+
+/* ===================================================== */
+/* RESPONSIVE                                             */
+/* ===================================================== */
+@media (max-width: 768px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding-top: 6vh;
+  }
+  .hero-light { width: 100%; }
+  .hero-pencil { height: 40vh; }
+  .hero-pencil-stage { order: -1; padding-top: 4vh; }
+  .hero-text { text-align: center; align-items: center; padding-bottom: 8vh; }
+  .hero-rule { margin-left: auto; margin-right: auto; }
+  .hero-title { font-size: 13vw; }
+  .hero-sub { margin-left: auto; margin-right: auto; }
+  .chevron { display: none; }
+  .tip-glow { bottom: 2vh; }
+
+  .material-grid { grid-template-columns: 1fr; gap: 1rem; }
+  .watermark { font-size: 8rem; }
+  .block-heading { font-size: 2rem; }
+
+  .craft-card { grid-template-columns: 1fr; gap: 0.6rem; }
+  .craft-num { font-size: 1.8rem; }
+
+  .mark-quote { font-size: 1.9rem; }
+
+  .object-grid { grid-template-columns: 1fr; gap: 3rem; }
+  .object-pencil { height: 38vh; }
+  .object-name { font-size: 2.2rem; }
+
+  .cta-heading { font-size: 3.4rem; }
+}
+
+/* ===================================================== */
+/* REDUCED MOTION                                         */
+/* ===================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .mark-path { stroke-dashoffset: 0 !important; }
+  .hero-pencil .float { animation: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 1. HERO ============ -->
+<section class="hero">
+  <div class="hero-light"></div>
+
+  <div class="hero-text">
+    <span class="section-label reveal">EST. 1924&nbsp;&nbsp;/&nbsp;&nbsp;JAPAN</span>
+    <div class="hero-rule reveal"></div>
+    <h1 class="hero-title reveal">OBSIDIAN</h1>
+    <p class="hero-sub reveal">Drawn from the earth. Made to leave a mark.</p>
+    <div class="chevron"></div>
+  </div>
+
+  <div class="hero-pencil-stage">
+    <div class="hero-pencil">
+      <div class="float">
+        <div class="pencil">
+          <div class="pencil-ferrule"></div>
+          <div class="pencil-body"></div>
+          <div class="pencil-collar"></div>
+          <div class="pencil-wood"></div>
+          <div class="pencil-tip"></div>
+        </div>
+      </div>
+    </div>
+    <div class="tip-glow"></div>
+  </div>
+</section>
+
+<!-- ============ 2. THE MATERIAL ============ -->
+<section class="material">
+  <div class="wrap material-grid">
+    <div class="watermark reveal">01</div>
+    <div>
+      <h2 class="block-heading reveal">The Material</h2>
+      <div class="prose">
+        <p class="reveal">Our graphite begins as obsidian — volcanic glass cooled
+        too quickly to form a crystal. From its seams we draw a carbon so dense
+        the light seems to settle into it rather than reflect away.</p>
+        <p class="reveal">The earth offers it sparingly. A single deposit may
+        yield enough for one season of pencils, and no more. We do not hurry
+        what the ground took ten thousand years to make.</p>
+        <p class="reveal">Ground fine and bound with clay from the same hillside,
+        it lays down a line that is quiet, even, and certain. A mark you can
+        trust to say only what you meant.</p>
+      </div>
+      <div class="stat-row">
+        <div class="stat-pill reveal"><strong>6H — 9B</strong>&nbsp;&nbsp;/&nbsp;&nbsp;HARDNESS RANGE</div>
+        <div class="stat-pill reveal"><strong>Sri Lanka</strong>&nbsp;&nbsp;/&nbsp;&nbsp;ORIGIN</div>
+        <div class="stat-pill reveal"><strong>0.3mm — 5.6mm</strong>&nbsp;&nbsp;/&nbsp;&nbsp;LEAD DIAMETER</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. THE CRAFT ============ -->
+<section class="craft">
+  <div class="wrap">
+    <div class="craft-heading reveal">02 — The Craft</div>
+
+    <div class="craft-card reveal">
+      <div class="craft-num">001</div>
+      <div>
+        <h3 class="craft-title">Raw Mineral</h3>
+        <p>The seam is opened by hand. We take only what holds its colour to
+        the core, and leave the rest to the mountain.</p>
+      </div>
+    </div>
+
+    <div class="craft-card reveal">
+      <div class="craft-num">002</div>
+      <div>
+        <h3 class="craft-title">Pressed &amp; Fired</h3>
+        <p>Graphite and clay are pressed into a slender core, then fired slowly
+        in a kiln. Heat decides the grade — the longer it rests in the flame,
+        the darker the line it will carry.</p>
+      </div>
+    </div>
+
+    <div class="craft-card reveal">
+      <div class="craft-num">003</div>
+      <div>
+        <h3 class="craft-title">Cedar Body</h3>
+        <p>Incense cedar is cut into slats, grooved, and closed around the core.
+        The wood is chosen for how cleanly it yields to a blade — a pencil
+        should sharpen as easily as it writes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EDITORIAL IMAGES ============ -->
+<section class="editorial">
+  <div class="editorial-img reveal">
+    <img src="coffee 1.jpg" alt="A latte resting on the studio table" />
+    <span class="editorial-caption">THE STUDIO</span>
+  </div>
+  <div class="editorial-img reveal">
+    <img src="coffee 2.webp" alt="Coffee from above, before the work begins" />
+    <span class="editorial-caption">BEFORE THE LINE</span>
+  </div>
+</section>
+
+<!-- ============ 4. THE MARK ============ -->
+<section class="mark">
+  <div class="wrap">
+    <svg viewBox="0 0 900 140" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <path class="mark-path" d="M10,90 C120,20 200,130 320,80 C440,30 520,120 640,70 C740,30 820,100 890,55" />
+    </svg>
+    <p class="mark-quote reveal">"Every line is a decision."</p>
+    <p class="mark-byline reveal">— OBSIDIAN, 2024</p>
+  </div>
+</section>
+
+<!-- ============ 5. THE OBJECT ============ -->
+<section class="object">
+  <div class="wrap">
+    <div class="craft-heading reveal">03 — The Object</div>
+    <div class="object-grid">
+      <div class="object-pencil-stage reveal">
+        <div class="object-pencil">
+          <div class="pencil">
+            <div class="pencil-ferrule"></div>
+            <div class="pencil-body"></div>
+            <div class="pencil-collar"></div>
+            <div class="pencil-wood"></div>
+            <div class="pencil-tip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <span class="section-label reveal">THE PENCIL</span>
+        <h2 class="object-name reveal">OBSIDIAN NO. 2</h2>
+
+        <div class="grade-pills reveal">
+          <button class="grade-pill active" data-grade="B">B</button>
+          <button class="grade-pill" data-grade="2B">2B</button>
+          <button class="grade-pill" data-grade="4B">4B</button>
+          <button class="grade-pill" data-grade="6B">6B</button>
+        </div>
+        <p class="grade-desc reveal" id="gradeDesc">A measured line — firm enough
+        to hold a drawing, soft enough to shade without pressure.</p>
+
+        <ul class="spec-list reveal">
+          <li>Length <span>190mm</span></li>
+          <li>Diameter <span>7mm</span></li>
+          <li>Core <span>2mm</span></li>
+          <li>Casing <span>Incense Cedar</span></li>
+          <li>Finish <span>Matte Lacquer</span></li>
+        </ul>
+
+        <div class="object-price reveal">$18 / dozen</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. OWN ONE ============ -->
+<section class="cta">
+  <h2 class="cta-heading reveal">Own One.</h2>
+  <p class="cta-sub reveal">Twelve pencils. One obsession.</p>
+  <button class="cta-button reveal">ADD TO CART</button>
+  <p class="cta-note reveal">Free shipping on orders over $40</p>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <p>© OBSIDIAN 2024&nbsp;&nbsp;—&nbsp;&nbsp;Handcrafted in Japan</p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---- reveal observer with per-section stagger ---- */
+  var revealObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.style.transitionDelay = (entry.target.dataset.delay || '0') + 's';
+      entry.target.classList.add('is-visible');
+      revealObserver.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+
+  /* assign stagger delays per parent section */
+  document.querySelectorAll('section, footer').forEach(function (sec) {
+    var items = sec.querySelectorAll('.reveal');
+    items.forEach(function (el, i) {
+      el.dataset.delay = (i * 0.1).toFixed(1);
+      revealObserver.observe(el);
+    });
+  });
+
+  /* ---- self-drawing stroke ---- */
+  var markPath = document.querySelector('.mark-path');
+  if (markPath) {
+    var markObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          markPath.classList.add('drawn');
+          markObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.4 });
+    markObserver.observe(markPath);
+  }
+
+  /* ---- grade pills ---- */
+  var gradeCopy = {
+    'B':  'A measured line — firm enough to hold a drawing, soft enough to shade without pressure.',
+    '2B': 'A touch darker. The everyday grade, balanced for writing and sketching alike.',
+    '4B': 'Soft and generous. It surrenders graphite freely, laying tone in a single pass.',
+    '6B': 'The deepest black we offer. A line with weight, for those who draw without hesitation.'
+  };
+  var gradeDesc = document.getElementById('gradeDesc');
+  document.querySelectorAll('.grade-pill').forEach(function (pill) {
+    pill.addEventListener('click', function () {
+      document.querySelectorAll('.grade-pill').forEach(function (p) {
+        p.classList.remove('active');
+      });
+      pill.classList.add('active');
+      if (gradeDesc) gradeDesc.textContent = gradeCopy[pill.dataset.grade];
+    });
+  });
+})();
+</script>
+</body>
+</html>
